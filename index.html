@@ -13,7 +13,7 @@
 <div id="w"><div><div id="m">Loading</div><div id="b"><i></i></div></div></div>
 <script>
 (async () => {
-  const V = {"shared":["06221f706978",3882047,"7b161f37"],"start":["19f2c0020723",2454151,"43bbb059"],"euljiro":["c8c847bee082",178390,"61770d3a"],"myeongdong":["57cf83497818",60880,"5f9fd20f"],"gwanghwamun":["47f5d3ae0aa8",56094,"99c9212d"],"ikseon":["487f5a51daf4",72678,"d3769305"],"gwangjang":["73832eb28f40",52801,"7569136b"],"cheonggyecheon":["04f37b134971",57807,"ab844e00"],"mall":["fe0d30baf6d7",64798,"cfcfeff6"],"gwangalli":["23b71de084ce",118639,"0cb147c9"],"jamsil":["f6ea9e69b546",56294,"66f72a3a"],"nami":["2415d1d05c87",54543,"05e941a7"],"namsan":["348352735299",75537,"841729ad"],"metro":["8dbfa30933a5",67417,"b22efaf7"],"wolmido":["587154cbeb3d",95989,"09aceca4"],"teheranro":["0110d70a0207",89101,"8eaa1fa5"]}, say = t => { document.getElementById('m').textContent = t; document.getElementById('b').style.display = 'none'; };
+  const V = {"shared":["06221f706978",3900397,"311f1e81"],"start":["19f2c0020723",2454165,"50cd9e48"],"euljiro":["c8c847bee082",1386868,"37984b4f"],"myeongdong":["57cf83497818",60903,"b7e1d1cb"],"gwanghwamun":["47f5d3ae0aa8",56119,"74b4bcc9"],"ikseon":["487f5a51daf4",72700,"0fa0e1f9"],"gwangjang":["73832eb28f40",52837,"538494b1"],"cheonggyecheon":["04f37b134971",57833,"c6bb95d4"],"mall":["fe0d30baf6d7",64824,"d6c91b17"],"gwangalli":["23b71de084ce",118661,"417d184d"],"jamsil":["f6ea9e69b546",56322,"f8aa09b0"],"nami":["2415d1d05c87",54412,"a9f4c60f"],"namsan":["348352735299",75460,"82f6e1eb"],"metro":["8dbfa30933a5",67443,"9c7a2957"],"wolmido":["587154cbeb3d",96017,"b0e17a57"],"teheranro":["0110d70a0207",89126,"3ed8cb62"],"song_ginkgo":["3472550b4ea1",3427779,"9e5defd5"],"song_next":["304b2e3652e5",2630752,"00bff33a"]}, say = t => { document.getElementById('m').textContent = t; document.getElementById('b').style.display = 'none'; };
   const [k, id = 'start'] = location.hash.slice(1).split('/'); addEventListener('hashchange', () => location.reload());
   if (!k) return say('This link is not complete. Please open the whole link you were sent.');
   if (!V[id]) return say('This map does not exist.');
@@ -21,7 +21,7 @@
   const need = id === 'start' ? ['start'] : ['shared', id], total = need.reduce((a, n) => a + V[n][1], 0); let got = 0;
   try {
     const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-    const load = async n => { const r = await fetch(`d/${V[n][0]}.bin?${V[n][2]}`); if (!r.ok) throw new Error('net'); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; document.querySelector('#b i').style.width = Math.min(100, got / total * 100) + '%'; }
+    const load = async n => { const r = await fetch(`d/${V[n][0]}.bin?${V[n][2]}`); if (!r.ok) throw new Error('net'); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; const bar = document.querySelector('#b i'); if (bar) bar.style.width = Math.min(100, got / total * 100) + '%'; }
       const b = new Uint8Array(await new Blob(parts).arrayBuffer()), z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
     const L = await Promise.all(need.map(load)), P = L[L.length - 1], sh = L[0], style = t => { const s = document.createElement('style'); s.textContent = t; document.head.append(s); };
     document.title = P.title; document.getElementById('s0').remove(); style(P.fonts || sh.css); style(P.css); document.body.innerHTML = P.body;
@@ -30,6 +30,15 @@
     window.MAP_ID = id; window.MAP_GO = i => { location.hash = k + (i ? '/' + i : ''); };
     const run = (name, code) => { const s = document.createElement('script'); s.textContent = code + '\n//# sourceURL=' + name; document.body.append(s); };
     for (const r of P.run) { if (r === '@modules') for (const m of window.MAP3D.modules) run(m, P.files['modules/' + m + '.js']); else if (r[0] === '$') run(r.slice(1), sh.files[r.slice(1)]); else run(r, P.files[r]); }
+    /* quiet music: starts with the first click, N turns it off and on, goes on where it was in the next map */
+    const songs = id === 'metro' ? ['song_next', 'song_ginkgo'] : ['song_ginkgo', 'song_next'], au = document.createElement('audio'), st = JSON.parse(sessionStorage.getItem('music') || 'null'), help = document.getElementById('help');
+    let n = Math.max(0, songs.indexOf(st?.song)), at = st?.at || 0, on = localStorage.getItem('musicOff') !== '1', has = null, busy = false; au.volume = .16;
+    const go = async () => { if (!on || busy) return; busy = true; try { if (has !== songs[n]) { const m = await load(songs[n]); has = songs[n]; const old = au.src; au.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(m.mp3), c => c.charCodeAt(0))], { type: 'audio/mpeg' })); if (old) URL.revokeObjectURL(old); au.currentTime = at; at = 0; } if (on) await au.play(); } catch (e) { console.warn('music', e.message); } busy = false; };
+    au.onended = () => { n = (n + 1) % songs.length; has = null; go(); };
+    const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); go(); }; addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+    addEventListener('keydown', e => { if (e.code !== 'KeyN' || e.repeat || e.ctrlKey || e.altKey || e.target.matches?.('input,textarea')) return; on = !on; localStorage.setItem('musicOff', on ? '0' : '1'); on ? go() : au.pause(); });
+    addEventListener('pagehide', () => { if (has) sessionStorage.setItem('music', JSON.stringify({ song: has, at: au.currentTime })); }); addEventListener('hashchange', () => { if (has) sessionStorage.setItem('music', JSON.stringify({ song: has, at: au.currentTime })); }, true);
+    style('#help{max-width:94vw;box-sizing:border-box;font-size:min(18px,1.18vw)!important}'); if (help) help.innerHTML = help.innerHTML.replace(/<b>H<\/b>/, '<b>N</b> music &nbsp; <b>H</b>'); window.__music = () => ({ song: has, on, playing: !au.paused, at: au.currentTime, vol: au.volume });
   } catch (e) { console.error(e); say(e.message === 'net' ? 'Could not download the map. Please reload the page.' : 'This link is not correct. Please ask for a new one.'); }
 })();
 </script>
