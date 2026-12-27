@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>3D maps</title>
+<link rel="icon" href="data:,">
+<style id="s0">html,body{height:100%;margin:0;background:#0d1030;color:#f4f1ff;font:22px "Arial Narrow",Arial,sans-serif}#w{height:100%;display:grid;place-items:center;text-align:center}#b{width:260px;height:5px;background:#ffffff22;margin:16px auto 0}#b i{display:block;height:100%;width:0;background:#3de3ff}</style>
+</head>
+<body>
+<div id="w"><div><div id="m">Loading</div><div id="b"><i></i></div></div></div>
+<script>
+(async () => {
+  const V = {"shared":["06221f706978",3882047,"7b161f37"],"start":["19f2c0020723",2454151,"43bbb059"],"euljiro":["c8c847bee082",178390,"61770d3a"],"myeongdong":["57cf83497818",60880,"5f9fd20f"],"gwanghwamun":["47f5d3ae0aa8",56094,"99c9212d"],"ikseon":["487f5a51daf4",72678,"d3769305"],"gwangjang":["73832eb28f40",52801,"7569136b"],"cheonggyecheon":["04f37b134971",57807,"ab844e00"],"mall":["fe0d30baf6d7",64798,"cfcfeff6"],"gwangalli":["23b71de084ce",118639,"0cb147c9"],"jamsil":["f6ea9e69b546",56294,"66f72a3a"],"nami":["2415d1d05c87",54543,"05e941a7"],"namsan":["348352735299",75537,"841729ad"],"metro":["8dbfa30933a5",67417,"b22efaf7"],"wolmido":["587154cbeb3d",95989,"09aceca4"],"teheranro":["0110d70a0207",89101,"8eaa1fa5"]}, say = t => { document.getElementById('m').textContent = t; document.getElementById('b').style.display = 'none'; };
+  const [k, id = 'start'] = location.hash.slice(1).split('/'); addEventListener('hashchange', () => location.reload());
+  if (!k) return say('This link is not complete. Please open the whole link you were sent.');
+  if (!V[id]) return say('This map does not exist.');
+  if (!window.crypto?.subtle || !window.DecompressionStream) return say('Please open this in a current Chrome, Edge or Firefox.');
+  const need = id === 'start' ? ['start'] : ['shared', id], total = need.reduce((a, n) => a + V[n][1], 0); let got = 0;
+  try {
+    const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const load = async n => { const r = await fetch(`d/${V[n][0]}.bin?${V[n][2]}`); if (!r.ok) throw new Error('net'); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; document.querySelector('#b i').style.width = Math.min(100, got / total * 100) + '%'; }
+      const b = new Uint8Array(await new Blob(parts).arrayBuffer()), z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
+    const L = await Promise.all(need.map(load)), P = L[L.length - 1], sh = L[0], style = t => { const s = document.createElement('style'); s.textContent = t; document.head.append(s); };
+    document.title = P.title; document.getElementById('s0').remove(); style(P.fonts || sh.css); style(P.css); document.body.innerHTML = P.body;
+    if (id === 'start') { document.querySelectorAll('[data-map]').forEach(a => { a.href = `#${k}/${a.dataset.map}`; });
+      if (matchMedia('(pointer: coarse)').matches) document.querySelector('p').textContent = 'You need a computer with a mouse and keyboard to walk here.'; return; }
+    window.MAP_ID = id; window.MAP_GO = i => { location.hash = k + (i ? '/' + i : ''); };
+    const run = (name, code) => { const s = document.createElement('script'); s.textContent = code + '\n//# sourceURL=' + name; document.body.append(s); };
+    for (const r of P.run) { if (r === '@modules') for (const m of window.MAP3D.modules) run(m, P.files['modules/' + m + '.js']); else if (r[0] === '$') run(r.slice(1), sh.files[r.slice(1)]); else run(r, P.files[r]); }
+  } catch (e) { console.error(e); say(e.message === 'net' ? 'Could not download the map. Please reload the page.' : 'This link is not correct. Please ask for a new one.'); }
+})();
+</script>
+</body>
+</html>
