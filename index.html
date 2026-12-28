@@ -13,7 +13,7 @@
 <div id="w"><div><div id="m">Loading</div><div id="b"><i></i></div></div></div>
 <script>
 (async () => {
-  const V = {"shared":["06221f706978",8698525,"543a55bd"],"start":["19f2c0020723",2454165,"708e9616"],"euljiro":["c8c847bee082",1390229,"1804fe03"],"myeongdong":["57cf83497818",63203,"1a068529"],"gwanghwamun":["47f5d3ae0aa8",56184,"59ec8c9a"],"ikseon":["487f5a51daf4",77244,"7e91eea1"],"gwangjang":["73832eb28f40",52908,"9be9bf72"],"cheonggyecheon":["04f37b134971",57899,"08629456"],"mall":["fe0d30baf6d7",64884,"21a807ef"],"gwangalli":["23b71de084ce",118722,"a35863a0"],"jamsil":["f6ea9e69b546",58603,"9e11fa92"],"nami":["2415d1d05c87",54473,"d8abeda3"],"namsan":["348352735299",75523,"fcc79838"],"metro":["8dbfa30933a5",67508,"cb37aefa"],"wolmido":["587154cbeb3d",96080,"be630a21"],"teheranro":["0110d70a0207",92538,"c26b9a5a"],"song_ginkgo":["3472550b4ea1",3427779,"d090188b"],"song_next":["304b2e3652e5",2630752,"065efb98"]}, say = t => { document.getElementById('m').textContent = t; document.getElementById('b').style.display = 'none'; };
+  const V = {"shared":["06221f706978",8706051,"40636613"],"start":["19f2c0020723",2454165,"b71144b2"],"euljiro":["c8c847bee082",1390229,"78956387"],"myeongdong":["57cf83497818",63203,"9bf53f40"],"gwanghwamun":["47f5d3ae0aa8",56184,"f337477c"],"ikseon":["487f5a51daf4",77244,"481e07a7"],"gwangjang":["73832eb28f40",52908,"c9ce5800"],"cheonggyecheon":["04f37b134971",57899,"9569da85"],"mall":["fe0d30baf6d7",64884,"c1687c99"],"gwangalli":["23b71de084ce",118722,"14f832dc"],"jamsil":["f6ea9e69b546",58603,"a0b7fa6f"],"nami":["2415d1d05c87",54473,"31d01556"],"namsan":["348352735299",75523,"24941dcb"],"metro":["8dbfa30933a5",67508,"045445d0"],"wolmido":["587154cbeb3d",96080,"f16885ae"],"teheranro":["0110d70a0207",92538,"ccb5c82f"],"song_ginkgo":["3472550b4ea1",3427779,"1627799b"],"song_next":["304b2e3652e5",2630752,"b5391499"]}, say = t => { document.getElementById('m').textContent = t; document.getElementById('b').style.display = 'none'; };
   const [k, id = 'start'] = location.hash.slice(1).split('/'); addEventListener('hashchange', () => location.reload());
   if (!k) return say('This link is not complete. Please open the whole link you were sent.');
   if (!V[id]) return say('This map does not exist.');
@@ -29,6 +29,7 @@
       if (matchMedia('(pointer: coarse)').matches) document.querySelector('p').textContent = 'You need a computer with a mouse and keyboard to walk here.'; return; }
     window.MAP_ID = id; window.MAP_GO = i => { location.hash = k + (i ? '/' + i : ''); };
     const run = (name, code) => { const s = document.createElement('script'); s.textContent = code + '\n//# sourceURL=' + name; document.body.append(s); };
+    window.MAP_PACK = async n => { if (!V[n]) return false; run(n, (await load(n)).code); return true; };
     for (const r of P.run) { if (r === '@modules') for (const m of window.MAP3D.modules) run(m, P.files['modules/' + m + '.js']); else if (r[0] === '$') run(r.slice(1), sh.files[r.slice(1)]); else run(r, P.files[r]); }
     /* quiet music: starts with the first click, N turns it off and on, goes on where it was in the next map */
     const songs = id === 'metro' ? ['song_next', 'song_ginkgo'] : ['song_ginkgo', 'song_next'], au = document.createElement('audio'), st = JSON.parse(sessionStorage.getItem('music') || 'null'), help = document.getElementById('help');
